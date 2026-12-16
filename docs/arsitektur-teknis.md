@@ -206,7 +206,7 @@ Semua angka berasal dari asumsi di bawah. Angka ini dasar desain, bukan jaminan.
 
 ## 6. Estimasi Biaya
 
-Perkiraan pembanding memakai Azure Indonesia Central ada di [estimasi-biaya-azure.md](estimasi-biaya-azure.md): sekitar USD 496 per bulan dengan HA, atau sekitar USD 5.950 per tahun. Bagian di bawah tetap kerangka untuk Tencent Cloud yang belum berharga.
+Hosting tetap Tencent Cloud Jakarta. Untuk anggaran, perkiraan memakai harga Azure Indonesia Central sebagai proxy: sekitar USD 496 per bulan dengan HA, atau sekitar USD 5.950 per tahun. Rinciannya ada di [estimasi-biaya-azure.md](estimasi-biaya-azure.md). Angka ini bukan harga Tencent. Bagian di bawah tetap kerangka untuk Tencent Cloud yang belum berharga.
 
 > **Harga belum terverifikasi.** Pencarian web tidak menemukan daftar harga resmi Tencent Cloud region Jakarta untuk CVM dan PostgreSQL. Harga COS Jakarta juga tidak lengkap. Skill `cost-estimation` ditujukan untuk Azure dan tidak bisa dipakai untuk Tencent Cloud. Kolom harga di bawah dibiarkan kosong sampai diisi dari kalkulator resmi Tencent.
 

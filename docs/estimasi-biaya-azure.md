@@ -6,7 +6,7 @@
 - **Sumber harga:** Azure Retail Prices API (`prices.azure.com/api/retail/prices`), harga pay-as-you-go publik, USD. Diambil pada 16 Desember 2026.
 - **Dokumen terkait:** [arsitektur-teknis.md](arsitektur-teknis.md), [diagrams/system-design.html](diagrams/system-design.html)
 
-> **Catatan penting:** Arsitektur teknis saat ini menetapkan hosting di Tencent Cloud Jakarta (Q29). Estimasi ini memakai Azure sesuai permintaan, sebagai pembanding. Jika proposal memakai Azure, ADR-011 dan bagian hosting di [arsitektur-teknis.md](arsitektur-teknis.md) perlu direvisi.
+> **Catatan penting:** Hosting tetap **Tencent Cloud Jakarta** (Q29). Dokumen ini hanya memakai harga Azure sebagai **perkiraan anggaran (proxy)**, karena harga Tencent Cloud Jakarta belum berhasil diambil. Angka ini bukan harga Tencent dan tidak boleh dikutip sebagai harga hosting di proposal. Setelah penawaran Tencent diterima, angka perlu diganti.
 
 ---
 
