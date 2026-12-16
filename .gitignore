@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Dependencies dan build (Flutter, Node)
+build/
+.dart_tool/
+node_modules/
+
+# Secret dan environment
+.env
+.env.*
+*.pem
+*.key
