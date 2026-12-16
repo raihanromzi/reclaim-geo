@@ -113,7 +113,7 @@ Setiap ADR memakai format status, konteks, keputusan, alternatif, dan konsekuens
 - **Konsekuensi:** Akun yang dicabut tetap bisa bekerja sampai sinkron berikutnya, dan itu harus diterima secara eksplisit.
 
 ### ADR-010: Integrasi GIS melalui adapter dengan outbox dan percobaan ulang
-- **Status:** Diusulkan (kontrak TBD, lihat G1)
+- **Status:** Diusulkan. Sistem GIS korporasi dibangun dan dimiliki tim reclaim-geo (dikonfirmasi), jadi kontrak dirancang bersama, bukan mengikuti pihak luar.
 - **Konteks:** Protokol, autentikasi, dan skema GIS belum ada.
 - **Keputusan:** Adapter terpisah di backend. Data keluar lewat outbox, dengan percobaan ulang eksponensial dan dead-letter queue. Pemetaan atribut mengikuti tabel di kontrak.
 - **Alternatif:** Integrasi langsung dari dashboard (tidak aman dan sulit diuji).
@@ -247,7 +247,7 @@ Ini daftar yang harus ditutup sebelum TDD. Urutan dari yang paling mendesak.
 
 | ID | Celah | Dampak | Usulan penutupan | Pemilik |
 |---|---|---|---|---|
-| G1 | Kontrak API GIS masih TBD (protokol, auth, skema, EPSG) | Integrasi GIS tidak bisa didesain | Lengkapi kolom TBD di [kontrak-api-gis.md](kontrak-api-gis.md) | Tim proyek |
+| G1 | Kontrak API GIS masih TBD (protokol, auth, skema, EPSG). Pemilik sudah dikonfirmasi: tim reclaim-geo | Integrasi GIS tidak bisa didesain | Lengkapi kolom TBD di [kontrak-api-gis.md](kontrak-api-gis.md) | Tim reclaim-geo |
 | G2 | Urutan `status_terkini` bergantung pada jam perangkat | Status bisa salah jika jam perangkat keliru | Simpan `server_received_at` dan `device_recorded_at`; urutkan dengan `server_received_at` | Tim backend |
 | G3 | Enkripsi data lokal dan kehilangan perangkat belum ditetapkan | Data pohon dan foto bisa bocor jika perangkat dicuri | ADR-002 dengan SQLCipher; putuskan kebijakan kehilangan perangkat | Tim mobile dan keamanan |
 | G4 | RPO, RTO, dan SLA belum ditetapkan | Tidak ada target pemulihan untuk diuji | Usulkan RPO 24 jam dan RTO 4 jam, lalu konfirmasi | Penanggung jawab proyek |
@@ -256,7 +256,7 @@ Ini daftar yang harus ditutup sebelum TDD. Urutan dari yang paling mendesak.
 | G7 | Backup terenkripsi dengan kata sandi petugas: kehilangan kata sandi berarti data tidak bisa dipulihkan | Risiko kehilangan data | Peringatkan saat ekspor; pertimbangkan kunci pemulihan oleh admin | Penanggung jawab proyek |
 | G8 | Ekspor backup ke SD card berisiko kebocoran | Data bisa dicuri dari perangkat yang tidak terkendali | Batasi lokasi ekspor, atau enkripsi kuat dengan kunci dari server | Keamanan |
 | G9 | Pengembalian blok nomor yang tidak terpakai belum diatur | Nomor terbuang | Kebijakan hangus setelah masa tertentu, atau pengembalian manual oleh admin | Penanggung jawab proyek |
-| G10 | Lingkungan (dev, staging, prod) dan CI/CD belum ditetapkan | Risiko rilis tidak aman | Tiga lingkungan dan pipeline dasar sebelum MVP | Tim DevOps |
+| G10 | Lingkungan (dev, staging, prod) dan CI/CD | Risiko rilis tidak aman | Rancangan ada di bagian 8a; perlu persetujuan dan dibangun sebelum MVP | Tim DevOps |
 | G11 | Observabilitas dan alert belum ditetapkan | Kegagalan sinkron tidak terdeteksi | Metrik antrean, latensi, dan galat sinkron; alert ke tim | Tim DevOps |
 | G12 | Integritas foto: hash belum diwajibkan | Foto bisa dimanipulasi setelah diambil | Hash SHA-256 saat pengambilan, diverifikasi di server | Tim mobile dan backend |
 | G13 | Bahasa backend dan dashboard belum dipilih | Estimasi dan tim bergantung pada ini | Usulkan TypeScript dan React; konfirmasi | Penanggung jawab teknis |
@@ -264,6 +264,66 @@ Ini daftar yang harus ditutup sebelum TDD. Urutan dari yang paling mendesak.
 | G15 | Pilihan database: managed atau self-managed di VPS | Biaya dan beban operasi berbeda | Putuskan setelah harga diketahui (ADR-006) | Penanggung jawab teknis |
 
 ---
+
+## 8a. Lingkungan, DevOps, dan Kesiapan Produksi
+
+Proyek ini dikerjakan end-to-end oleh tim reclaim-geo, dari mobile, dashboard, backend, sistem GIS, sampai operasi. Target: siap dipakai pengguna di produksi, dengan staging dan production terpisah.
+
+### Lingkungan
+
+| Lingkungan | Tujuan | Infrastruktur | Data | Akses |
+|---|---|---|---|---|
+| Dev | Pengembangan lokal | Docker Compose lokal; simulator dan perangkat uji | Data sintetis | Tim |
+| Staging | Uji integrasi, UAT, uji beban, dan gladi rilis | VPS Tencent Jakarta terpisah, topologi sama dengan produksi | Data sintetis atau anonim. Data produksi tidak boleh masuk | Tim dan penguji UAT |
+| Production | Operasional | VPS Tencent Jakarta dengan HA penuh | Data nyata | Terbatas, tercatat di audit |
+
+Aturan lingkungan:
+
+- Konfigurasi per lingkungan diambil dari secret manager, tidak ditulis di repositori.
+- Aplikasi mobile dibedakan dengan flavor. Build staging (misalnya `reclaim-geo-staging`) memakai base URL staging, sehingga tidak tertukar dengan build produksi.
+- Lingkungan staging dan production memakai infrastruktur yang sama, dibuat dari kode yang sama, agar uji di staging mewakili produksi.
+
+### Alur rilis
+
+1. Pengembangan di branch fitur, lalu pull request.
+2. CI menjalankan lint, uji unit, uji integrasi, build, dan pemindaian dependensi.
+3. Merge ke `main` memicu deploy otomatis ke staging.
+4. UAT di staging. Uji beban dan uji restore database dijalankan di sini.
+5. Tag rilis dibuat, dan deploy ke production dilakukan setelah persetujuan manual.
+6. Aplikasi mobile: build Android (AAB) dan iOS (IPA) dari CI. Distribusi uji lewat Play Console internal track dan TestFlight. Produksi lewat Play Store dan App Store.
+
+### Kompatibilitas dan migrasi
+
+- Aplikasi di lapangan bisa tertinggal berminggu-minggu. API harus tetap menerima versi aplikasi yang lebih lama.
+- API diberi versi (`/v1`). Perubahan kontrak sinkron harus kompatibel mundur. Perubahan yang tidak kompatibel memerlukan versi baru.
+- Server menetapkan versi minimum aplikasi yang didukung. Aplikasi di bawah versi itu diminta memperbarui, tetapi data lokalnya tetap aman dan tetap bisa disinkronkan setelah update.
+- Migrasi database memakai pola expand-contract: kolom atau tabel baru ditambahkan lebih dulu, lalu kode lama dihapus setelah semua aplikasi diperbarui.
+
+### Infrastruktur sebagai kode
+
+- Terraform dengan provider Tencent Cloud untuk VPS, database, COS, CLB, jaringan, dan DNS. Satu konfigurasi per lingkungan.
+- Secret disimpan di secret manager. File `.env` sudah diabaikan oleh `.gitignore`.
+
+### Kesiapan produksi (syarat sebelum go-live)
+
+- **Backup dan pemulihan:** restore database diuji di staging. Target RPO 24 jam dan RTO 4 jam (usulan, perlu persetujuan).
+- **Observabilitas:** metrik antrean sinkron, latensi, galat, dan kapasitas disk, dengan alert ke penanggung jawab.
+- **Uji beban:** 30 perangkat sinkron bersamaan, ditambah kueri dashboard pada data sintetis lima tahun.
+- **Keamanan:** uji keamanan dasar sesuai OWASP ASVS, pemindaian dependensi, dan uji penetrasi sebelum rilis pertama.
+- **Rollback:** versi sebelumnya siap dideploy ulang. Migrasi yang tidak bisa dibalik harus lewat expand-contract.
+- **Health check:** endpoint liveness dan readiness dipakai oleh load balancer.
+- **Retensi:** log dan jejak audit disimpan sesuai Q25 (permanen untuk jejak audit).
+- **Runbook:** sinkron gagal, GIS tidak tersedia, failover database, dan kehilangan perangkat.
+- **Uji perangkat nyata:** beberapa model Android dan iOS, termasuk uji GNSS di bawah kanopi.
+- **Dukungan:** pelatihan petugas dan kanal bantuan selama masa awal operasi.
+
+### Keputusan baru (usulan, perlu disetujui)
+
+- **ADR-012:** tiga lingkungan terpisah (dev, staging, production). Staging memakai topologi yang sama dengan produksi.
+- **ADR-013:** trunk-based development dengan deploy otomatis ke staging dan persetujuan manual untuk production.
+- **ADR-014:** Terraform untuk seluruh infrastruktur.
+
+**Dampak biaya:** staging menambah biaya infrastruktur. Angkanya belum dihitung dan perlu ditambahkan ke [estimasi-biaya-azure.md](estimasi-biaya-azure.md) sebagai bagian dari perkiraan anggaran.
 
 ## 9. Risiko
 

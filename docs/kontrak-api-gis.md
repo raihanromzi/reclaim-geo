@@ -1,7 +1,7 @@
 # Kontrak API Integrasi GIS Korporasi (Kerangka)
 
 - **Status:** Draf kerangka. Belum final. Kolom bertanda `TBD` harus diisi tim proyek sebelum TDD selesai (Q31).
-- **Pemilik:** Tim proyek reclaim-geo (Q27).
+- **Pemilik:** Tim reclaim-geo. Sistem GIS korporasi dibangun dan dikelola oleh tim yang sama (dikonfirmasi).
 - **Tujuan:** Mendefinisikan cara backend reclaim-geo mengirim data pohon, monitoring, dan tindakan ke sistem GIS korporasi.
 
 ## 1. Sistem Target
@@ -12,15 +12,15 @@
 | Protokol | TBD (REST, ArcGIS REST, GeoServer WFS-T, atau lainnya) |
 | Format data | TBD (GeoJSON, JSON, atau format lain) |
 | Sistem koordinat (EPSG) | TBD (disarankan WGS84, EPSG:4326, kecuali GIS korporasi memakai UTM) |
-| Lingkungan uji | TBD |
-| Lingkungan produksi | TBD |
+| Lingkungan uji | Staging reclaim-geo (lihat [arsitektur-teknis.md](arsitektur-teknis.md) bagian 8a) |
+| Lingkungan produksi | Production reclaim-geo (lihat [arsitektur-teknis.md](arsitektur-teknis.md) bagian 8a) |
 
 ## 2. Autentikasi
 
 | Atribut | Nilai |
 |---------|-------|
 | Metode | TBD (API key, OAuth2 client credentials, atau token) |
-| Pemilik kredensial | TBD |
+| Pemilik kredensial | Tim reclaim-geo |
 | Rotasi kredensial | TBD |
 
 Kredensial tidak boleh disimpan di repositori ini.
