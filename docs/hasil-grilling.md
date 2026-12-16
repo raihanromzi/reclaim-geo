@@ -96,7 +96,7 @@ Risiko: integrasi GIS bergantung pada kontrak API yang belum ada. Jika tenggat m
 ## Item Terbuka
 
 1. **Kontrak API GIS** (Q16, Q27, Q31). Kerangka sudah ada di [kontrak-api-gis.md](kontrak-api-gis.md). Kolom TBD masih harus diisi tim proyek sebelum TDD selesai.
-2. **Revisi brief** untuk bagian 5.3 dan 9.1. Rincian perubahan ada di [revisi-brief.md](revisi-brief.md). Perubahan ini belum diterapkan ke file brief sumber.
+2. ~~Revisi brief~~ **Selesai.** Brief final yang sudah memuat seluruh keputusan ada di [brief-final.md](brief-final.md).
 
 Item yang sudah selesai:
 
