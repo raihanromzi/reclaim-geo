@@ -81,7 +81,9 @@ Risiko: integrasi GIS bergantung pada kontrak API yang belum ada. Jika tenggat m
 | No | Topik | Keputusan |
 |----|-------|-----------|
 | Q28 | Lokasi hosting | VPS sewaan |
-| Q29 | Penyedia dan region VPS | **Belum ditentukan** (AWS, Google Cloud, atau Tencent Cloud) |
+| Q29 | Penyedia dan region VPS | **Tencent Cloud, region Jakarta** (keputusan lanjutan) |
+| Q29a | Kebijakan data residency | Data backend dan database berada di Indonesia (region Jakarta) |
+| Q9a | Ukuran paket tile MBTiles per site | Maksimum 500 MB per site |
 | Q24 | Enkripsi backup mandiri | Kata sandi yang dibuat petugas saat ekspor |
 | Q25 | Retensi jejak audit | Permanen, tidak boleh dihapus |
 
@@ -93,8 +95,11 @@ Risiko: integrasi GIS bergantung pada kontrak API yang belum ada. Jika tenggat m
 
 ## Item Terbuka
 
-1. **Penyedia dan region VPS** (Q29). Perlu keputusan sebelum TDD. Pilihan ini memengaruhi kebijakan data residency.
-2. **Kontrak API GIS** (Q16, Q27, Q31). Perlu dibuat tim proyek sebelum TDD selesai.
-3. **Revisi brief** untuk bagian 9.1 (MBTiles pindah ke Fase 1) dan 5.3 agar konsisten dengan keputusan ini.
-4. **Kebijakan data residency** setelah penyedia VPS dipilih.
-5. **Ukuran paket tile MBTiles per site** (dari Q9) belum ditetapkan.
+1. **Kontrak API GIS** (Q16, Q27, Q31). Kerangka sudah ada di [kontrak-api-gis.md](kontrak-api-gis.md). Kolom TBD masih harus diisi tim proyek sebelum TDD selesai.
+2. **Revisi brief** untuk bagian 5.3 dan 9.1. Rincian perubahan ada di [revisi-brief.md](revisi-brief.md). Perubahan ini belum diterapkan ke file brief sumber.
+
+Item yang sudah selesai:
+
+- Penyedia dan region VPS: Tencent Cloud, Jakarta (Q29). Perlu dikonfirmasi bahwa layanan tersebut tersedia di region Jakarta untuk akun perusahaan.
+- Kebijakan data residency: data tetap di Indonesia (Q29a).
+- Ukuran paket tile MBTiles: maksimum 500 MB per site (Q9a).
